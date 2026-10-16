@@ -32,9 +32,16 @@
     // TikTok's web view, across its various app names (TikTok, Trill, Aweme).
     var isTikTok = /BytedanceWebview|musical_ly|trill|aweme|TikTok/i.test(ua);
 
+    // A friend's invite code (?c=ABC123, from the app's share message). On
+    // Android it rides in the Play referrer and the app applies it on first
+    // open, so the friend never types it. Same alphabet as the app's codes.
+    var invite = (qs.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (invite.length !== 6) invite = '';
+
     // Play Console reads this back as the install source under Acquisition.
     var referrer = encodeURIComponent(
-      'utm_source=' + source + '&utm_medium=social&utm_campaign=smart_link'
+      'utm_source=' + source + '&utm_medium=social&utm_campaign=smart_link' +
+      (invite ? '&invite=' + invite : '')
     );
     var PLAY_URL = 'https://play.google.com/store/apps/details?id=' + PLAY_ID +
                    '&referrer=' + referrer;
